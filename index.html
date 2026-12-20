@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="description" content="Diagnóstico de Protección Financiera · MetLife · Seguros Norhein">
+<title>Diagnóstico de Protección Financiera · MetLife · Norhein</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --metlife-blue: #0090DA;
+    --metlife-blue-dark: #0073B0;
+    --metlife-navy: #002F6C;
+    --norhein-red: #C8102E;
+    --norhein-red-dark: #9C0C24;
+    --accent-gold: #D4A017;
+    --bg: #F4F6FA;
+    --panel: #FFFFFF;
+    --panel-alt: #F9FAFC;
+    --text: #1A2332;
+    --text-soft: #5B6B82;
+    --text-muted: #94A0B3;
+    --border: #E2E7F0;
+    --border-strong: #CBD4E1;
+    --success: #0E9F6E;
+    --warn: #E67E22;
+    --danger: #C8102E;
+    --shadow-sm: 0 1px 2px rgba(0,47,108,0.05), 0 1px 4px rgba(0,47,108,0.04);
+    --shadow-md: 0 4px 12px rgba(0,47,108,0.08), 0 2px 4px rgba(0,47,108,0.04);
+    --shadow-lg: 0 10px 30px rgba(0,47,108,0.12), 0 4px 10px rgba(0,47,108,0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; font-size: 15px; }
+
+  .app-header { background: linear-gradient(135deg, var(--metlife-navy) 0%, var(--metlife-blue-dark) 100%); color: #fff; padding: 18px 20px 14px; box-shadow: var(--shadow-md); position: sticky; top: 0; z-index: 50; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; max-width: 920px; margin: 0 auto; gap: 16px; }
+  .brand-group { display: flex; align-items: center; gap: 14px; }
+  .logo-metlife-plate { background: #fff; padding: 7px 14px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); display: inline-flex; align-items: center; }
+  .logo-metlife-img { display: block; height: 30px; width: auto; }
+  .logo-norhein-img { display: block; height: 52px; width: auto; mix-blend-mode: screen; filter: brightness(1.15) contrast(1.1); }
+  .brand-divider { width: 1px; height: 36px; background: rgba(255,255,255,0.3); }
+  .brand-caption { display: flex; flex-direction: column; line-height: 1.2; }
+  .brand-caption .cap-tag { font-size: 9px; font-weight: 600; letter-spacing: 1.5px; color: rgba(255,255,255,0.65); text-transform: uppercase; }
+  .brand-caption .cap-name { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.95); margin-top: 1px; }
+  .header-tag { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.8); text-align: right; line-height: 1.3; }
+  .header-tag strong { color: #fff; display: block; font-weight: 700; font-size: 13px; }
+
+  .progress-wrap { max-width: 920px; margin: 14px auto 0; }
+  .progress-steps { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .step-dot { flex: 1; position: relative; text-align: center; }
+  .step-dot .circle { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.18); color: rgba(255,255,255,0.7); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; transition: all 0.3s ease; border: 2px solid transparent; }
+  .step-dot.done .circle { background: var(--success); color: #fff; }
+  .step-dot.active .circle { background: #fff; color: var(--metlife-navy); border-color: var(--accent-gold); box-shadow: 0 0 0 4px rgba(212,160,23,0.3); transform: scale(1.1); }
+  .step-dot .label { display: block; font-size: 10px; margin-top: 4px; color: rgba(255,255,255,0.6); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step-dot.active .label { color: #fff; font-weight: 600; }
+  .step-dot.done .label { color: rgba(255,255,255,0.85); }
+  .step-dot::after { content: ""; position: absolute; top: 12px; left: 50%; width: 100%; height: 2px; background: rgba(255,255,255,0.18); z-index: -1; }
+  .step-dot:last-child::after { display: none; }
+  .step-dot.done::after { background: var(--success); }
+
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 100px; }
+
+  .card { background: var(--panel); border-radius: 16px; box-shadow: var(--shadow-md); padding: 28px 24px; margin-bottom: 20px; border: 1px solid var(--border); animation: slideIn 0.35s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .card-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .card-icon { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--metlife-blue), var(--metlife-navy)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,47,108,0.25); }
+  .card-icon.red { background: linear-gradient(135deg, var(--norhein-red), var(--norhein-red-dark)); box-shadow: 0 4px 10px rgba(200,16,46,0.25); }
+  .card-title-group h2 { font-size: 19px; font-weight: 700; color: var(--metlife-navy); letter-spacing: -0.2px; line-height: 1.25; }
+  .card-title-group p { font-size: 13px; color: var(--text-soft); margin-top: 3px; }
+
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 7px; }
+  .field label .req { color: var(--norhein-red); font-weight: 700; }
+  .field .hint { font-size: 12px; color: var(--text-muted); margin-top: 5px; line-height: 1.4; }
+  .field input[type="text"], .field input[type="number"], .field input[type="tel"], .field input[type="email"], .field select, .field textarea { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border-strong); border-radius: 10px; font-size: 15px; font-family: inherit; color: var(--text); background: var(--panel); transition: all 0.2s ease; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--metlife-blue); box-shadow: 0 0 0 3px rgba(0,144,218,0.15); }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 480px) { .field-row, .field-row-3 { grid-template-columns: 1fr; } }
+
+  .option-group { display: flex; flex-direction: column; gap: 10px; }
+  .option-group.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .option-group.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 480px) { .option-group.grid-2 { grid-template-columns: 1fr; } .option-group.grid-3 { grid-template-columns: 1fr 1fr; } }
+
+  .option-card { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--panel); cursor: pointer; transition: all 0.2s ease; user-select: none; }
+  .option-card:hover { border-color: var(--metlife-blue); background: #F0F8FD; }
+  .option-card input { position: absolute; opacity: 0; pointer-events: none; }
+  .option-card .ind { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s ease; }
+  .option-card.check .ind { border-radius: 6px; }
+  .option-card .ind::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; opacity: 0; transition: opacity 0.2s ease; }
+  .option-card.check .ind::after { width: 12px; height: 7px; border-radius: 0; background: transparent; border-left: 2.5px solid #fff; border-bottom: 2.5px solid #fff; transform: rotate(-45deg) translate(1px, -2px); }
+  .option-card input:checked ~ .ind { background: var(--metlife-blue); border-color: var(--metlife-blue); }
+  .option-card input:checked ~ .ind::after { opacity: 1; }
+  .option-card:has(input:checked) { border-color: var(--metlife-blue); background: #E6F4FB; box-shadow: 0 2px 8px rgba(0,144,218,0.15); }
+  .option-card .label-text { font-size: 14px; font-weight: 500; flex: 1; }
+  .option-card .label-text small { display: block; font-size: 12px; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
+
+  .insight-box { display: flex; gap: 12px; padding: 14px 16px; border-radius: 12px; background: linear-gradient(135deg, #FFF4E6 0%, #FFEDD5 100%); border-left: 4px solid var(--accent-gold); margin: 16px 0; font-size: 13.5px; color: #6B4C0F; line-height: 1.5; }
+  .insight-box .icon { font-size: 20px; flex-shrink: 0; }
+  .insight-box strong { color: #5A3F0A; }
+  .warning-box { display: flex; gap: 12px; padding: 14px 16px; border-radius: 12px; background: #FEF2F2; border-left: 4px solid var(--norhein-red); margin: 16px 0; font-size: 13.5px; color: #7A1220; line-height: 1.5; }
+  .warning-box .icon { font-size: 20px; flex-shrink: 0; }
+  .cta-box { background: linear-gradient(135deg, var(--metlife-navy) 0%, var(--metlife-blue-dark) 100%); color: #fff; padding: 24px 22px; border-radius: 14px; text-align: center; margin: 20px 0; box-shadow: var(--shadow-lg); }
+  .cta-box h3 { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+  .cta-box p { font-size: 14px; color: rgba(255,255,255,0.9); margin-bottom: 18px; line-height: 1.5; }
+  .cta-box .mini-tag { display: inline-block; background: var(--accent-gold); color: #3F2E00; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 4px 10px; border-radius: 20px; margin-bottom: 12px; }
+
+  .nav-buttons { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
+  .btn { padding: 13px 24px; border-radius: 10px; font-size: 15px; font-weight: 600; font-family: inherit; border: none; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, var(--metlife-blue) 0%, var(--metlife-blue-dark) 100%); color: #fff; box-shadow: 0 4px 12px rgba(0,144,218,0.3); flex: 1; }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,144,218,0.4); }
+  .btn-secondary { background: var(--panel); color: var(--text-soft); border: 1.5px solid var(--border-strong); }
+  .btn-secondary:hover:not(:disabled) { background: var(--panel-alt); color: var(--text); }
+  .btn-cta { background: var(--accent-gold); color: #3F2E00; padding: 14px 28px; font-size: 15px; font-weight: 700; box-shadow: 0 4px 12px rgba(212,160,23,0.35); width: 100%; }
+  .btn-cta:hover:not(:disabled) { background: #E6B021; transform: translateY(-1px); }
+  .btn-submit { background: linear-gradient(135deg, var(--norhein-red) 0%, var(--norhein-red-dark) 100%); color: #fff; padding: 16px 28px; font-size: 16px; font-weight: 700; width: 100%; box-shadow: 0 4px 12px rgba(200,16,46,0.35); }
+  .btn-submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(200,16,46,0.45); }
+
+  .step { display: none; }
+  .step.active { display: block; }
+
+  .summary-hero { text-align: center; padding: 20px 20px 10px; }
+  .summary-hero .icon-big { font-size: 48px; margin-bottom: 10px; }
+  .summary-hero h2 { font-size: 24px; color: var(--metlife-navy); margin-bottom: 8px; }
+  .summary-hero p { color: var(--text-soft); font-size: 15px; }
+
+  .scorecard { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+  @media (max-width: 480px) { .scorecard { grid-template-columns: 1fr; } }
+  .score-pill { padding: 14px 16px; border-radius: 12px; background: var(--panel-alt); border: 1px solid var(--border); }
+  .score-pill .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 4px; }
+  .score-pill .value { font-size: 16px; font-weight: 700; color: var(--metlife-navy); }
+
+  .recommendation-list { list-style: none; margin: 16px 0; }
+  .recommendation-list li { display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; border-bottom: 1px dashed var(--border); font-size: 14px; color: var(--text); line-height: 1.5; }
+  .recommendation-list li:last-child { border-bottom: none; }
+  .recommendation-list .check-icon { color: var(--success); font-weight: 800; font-size: 16px; flex-shrink: 0; }
+
+  .app-footer { text-align: center; padding: 20px 16px 30px; color: var(--text-muted); font-size: 11px; line-height: 1.6; }
+  .app-footer strong { color: var(--text-soft); }
+
+  .intro-hero { text-align: center; padding: 10px 0 6px; }
+  .intro-hero .tag { display: inline-block; background: #E6F4FB; color: var(--metlife-blue-dark); padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+  .intro-hero h1 { font-size: 26px; color: var(--metlife-navy); font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; margin-bottom: 10px; }
+  .intro-hero .subtitle { font-size: 15px; color: var(--text-soft); max-width: 480px; margin: 0 auto 20px; line-height: 1.5; }
+  .intro-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 10px; }
+  @media (max-width: 480px) { .intro-features { grid-template-columns: 1fr; } }
+  .feat { text-align: center; padding: 14px 10px; background: var(--panel-alt); border-radius: 12px; border: 1px solid var(--border); }
+  .feat .fi { font-size: 24px; margin-bottom: 6px; }
+  .feat .ft { font-size: 12px; font-weight: 600; color: var(--metlife-navy); }
+  .consent-check { font-size: 12px; color: var(--text-soft); margin: 14px 0; text-align: center; padding: 10px; background: var(--panel-alt); border-radius: 8px; }
+
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .success-card { text-align: center; padding: 20px; }
+  .success-card .big-check { width: 90px; height: 90px; margin: 10px auto 20px; border-radius: 50%; background: linear-gradient(135deg, var(--success), #0A7A54); display: flex; align-items: center; justify-content: center; font-size: 48px; color: #fff; box-shadow: 0 10px 25px rgba(14,159,110,0.3); animation: pop 0.5s ease; }
+  @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  .success-card h2 { font-size: 24px; color: var(--metlife-navy); margin-bottom: 10px; }
+  .success-card p { color: var(--text-soft); font-size: 15px; max-width: 440px; margin: 0 auto 16px; line-height: 1.5; }
+  .ticket-box { background: var(--panel-alt); border: 2px dashed var(--border-strong); border-radius: 12px; padding: 16px; margin: 20px 0; }
+  .ticket-box .ticket-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+  .ticket-box .ticket-id { font-size: 22px; font-weight: 800; color: var(--metlife-navy); font-family: 'Courier New', monospace; margin-top: 4px; }
+  .contact-info { background: linear-gradient(135deg, var(--metlife-navy), var(--metlife-blue-dark)); color: #fff; padding: 20px; border-radius: 12px; margin-top: 20px; }
+  .contact-info h4 { font-size: 15px; margin-bottom: 10px; }
+  .contact-info p { color: rgba(255,255,255,0.9); font-size: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- ======================== CONFIGURACIÓN ========================
+     IMPORTANTE: antes de publicar, pega aquí la URL de tu Google
+     Apps Script (termina en /exec). Instrucciones en README.md
+================================================================== -->
+<script>
+  window.APP_CONFIG = {
+    WEBHOOK_URL: 'https://script.google.com/macros/s/AKfycbx3jocDmQpblpRVaLvsvx9rBt2cdRvhUC71q5rbF5goqSObsIWSKdL5cVVbNHodtG8/exec',
+    ASESOR_NOMBRE: 'Promotoría Seguros Norhein',
+    ASESOR_TELEFONO: '442 573 5373',
+    ASESOR_CORREO: 'sistemasdeventaefectiva@gmail.com'
+  };
+</script>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand-group">
+      <!-- LOGO METLIFE (oficial, en placa blanca) -->
+      <div class="logo-metlife-plate">
+        <img src="logo-metlife.png" alt="MetLife" class="logo-metlife-img">
+      </div>
+      <div class="brand-divider"></div>
+      <!-- LOGO SEGUROS NORHEIN (oficial) -->
+      <img src="logo-norhein.png" alt="Seguros Norhein" class="logo-norhein-img">
+    </div>
+    <div class="header-tag"><strong>Diagnóstico</strong>Protección Financiera</div>
+  </div>
+  <div class="progress-wrap"><div class="progress-steps" id="progress"></div></div>
+</header>
+
+<main id="main">
+
+<!-- PASO 0: INTRO -->
+<section class="step active" data-step="0">
+  <div class="card">
+    <div class="intro-hero">
+      <span class="tag">3 minutos · 100% confidencial</span>
+      <h1>Descubre si tu familia realmente está protegida</h1>
+      <p class="subtitle">Un diagnóstico breve y personalizado para saber en qué nivel de protección financiera estás hoy en <strong>Vida</strong> y <strong>Gastos Médicos Mayores</strong>.</p>
+    </div>
+    <div class="intro-features">
+      <div class="feat"><div class="fi">🛡️</div><div class="ft">Seguro de Vida</div></div>
+      <div class="feat"><div class="fi">🏥</div><div class="ft">Gastos Médicos</div></div>
+      <div class="feat"><div class="fi">📊</div><div class="ft">Análisis gratuito</div></div>
+    </div>
+    <div class="insight-box">
+      <span class="icon">💡</span>
+      <div>Al terminar, un asesor MetLife te contactará con un <strong>demo sin compromiso</strong> adecuado a tu perfil y presupuesto.</div>
+    </div>
+    <div class="nav-buttons"><button class="btn btn-cta" onclick="next()">Comenzar diagnóstico →</button></div>
+  </div>
+</section>
+
+<!-- PASO 1: DATOS PERSONALES -->
+<section class="step" data-step="1">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">1</div>
+      <div class="card-title-group"><h2>Cuéntanos sobre ti</h2><p>Para personalizar tu análisis y ponernos en contacto.</p></div>
+    </div>
+    <div class="field"><label>Nombre completo <span class="req">*</span></label><input type="text" id="nombre" placeholder="Ej. María Hernández García" required></div>
+    <div class="field-row">
+      <div class="field"><label>Edad <span class="req">*</span></label><input type="number" id="edad" min="18" max="80" placeholder="35"></div>
+      <div class="field"><label>Teléfono / WhatsApp <span class="req">*</span></label><input type="tel" id="telefono" placeholder="442 123 4567"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Correo electrónico</label><input type="email" id="correo" placeholder="nombre@correo.com"></div>
+      <div class="field"><label>Ocupación</label><input type="text" id="ocupacion" placeholder="Ej. Ingeniera"></div>
+    </div>
+    <div class="field">
+      <label>Estado civil / familiar</label>
+      <div class="option-group grid-3">
+        <label class="option-card"><input type="radio" name="estadoCivil" value="Soltero/a"><span class="ind"></span><span class="label-text">Solter@</span></label>
+        <label class="option-card"><input type="radio" name="estadoCivil" value="Casado/a"><span class="ind"></span><span class="label-text">Casad@</span></label>
+        <label class="option-card"><input type="radio" name="estadoCivil" value="Unión libre"><span class="ind"></span><span class="label-text">Unión libre</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label>¿Cuántos dependientes económicos tienes?</label>
+      <div class="option-group grid-3">
+        <label class="option-card"><input type="radio" name="dependientes" value="0"><span class="ind"></span><span class="label-text">Ninguno</span></label>
+        <label class="option-card"><input type="radio" name="dependientes" value="1-2"><span class="ind"></span><span class="label-text">1 ó 2</span></label>
+        <label class="option-card"><input type="radio" name="dependientes" value="3+"><span class="ind"></span><span class="label-text">3 ó más</span></label>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prev()">← Atrás</button>
+      <button class="btn btn-primary" onclick="validateAndNext(1)">Siguiente →</button>
+    </div>
+  </div>
+</section>
+
+<!-- PASO 2: FLUJO FINANCIERO -->
+<section class="step" data-step="2">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">2</div>
+      <div class="card-title-group"><h2>Tu realidad financiera hoy</h2><p>Entre más honesto, mejor será tu diagnóstico.</p></div>
+    </div>
+    <div class="field">
+      <label>Ingreso mensual aproximado</label>
+      <div class="option-group grid-2">
+        <label class="option-card"><input type="radio" name="ingreso" value="<20k"><span class="ind"></span><span class="label-text">Menos de $20,000</span></label>
+        <label class="option-card"><input type="radio" name="ingreso" value="20-40k"><span class="ind"></span><span class="label-text">$20,000 – $40,000</span></label>
+        <label class="option-card"><input type="radio" name="ingreso" value="40-70k"><span class="ind"></span><span class="label-text">$40,000 – $70,000</span></label>
+        <label class="option-card"><input type="radio" name="ingreso" value="70-120k"><span class="ind"></span><span class="label-text">$70,000 – $120,000</span></label>
+        <label class="option-card"><input type="radio" name="ingreso" value="120k+"><span class="ind"></span><span class="label-text">Más de $120,000</span></label>
+        <label class="option-card"><input type="radio" name="ingreso" value="Prefiero no decir"><span class="ind"></span><span class="label-text">Prefiero no decir</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label>¿Qué porcentaje de tus ingresos ahorras cada mes?</label>
+      <div class="option-group grid-2">
+        <label class="option-card"><input type="radio" name="ahorro" value="Nada"><span class="ind"></span><span class="label-text">Nada todavía</span></label>
+        <label class="option-card"><input type="radio" name="ahorro" value="<5%"><span class="ind"></span><span class="label-text">Menos del 5%</span></label>
+        <label class="option-card"><input type="radio" name="ahorro" value="5-10%"><span class="ind"></span><span class="label-text">Entre 5% y 10%</span></label>
+        <label class="option-card"><input type="radio" name="ahorro" value="10%+"><span class="ind"></span><span class="label-text">Más del 10%</span></label>
+      </div>
+    </div>
+    <div class="insight-box">
+      <span class="icon">📌</span>
+      <div>Los expertos recomiendan ahorrar <strong>al menos el 10% de tus ingresos</strong> para construir tu patrimonio y protección.</div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prev()">← Atrás</button>
+      <button class="btn btn-primary" onclick="next()">Siguiente →</button>
+    </div>
+  </div>
+</section>
+
+<!-- PASO 3: SEGURO DE VIDA -->
+<section class="step" data-step="3">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">3</div>
+      <div class="card-title-group"><h2>Seguro de Vida</h2><p>Protección financiera para quienes dependen de ti.</p></div>
+    </div>
+    <div class="field">
+      <label>Si algo inesperado te ocurriera mañana, ¿cuánto dinero recibirían tus seres queridos?</label>
+      <div class="option-group">
+        <label class="option-card"><input type="radio" name="vidaCobertura" value="Nada"><span class="ind"></span><span class="label-text">Nada, no cuento con seguro de vida</span></label>
+        <label class="option-card"><input type="radio" name="vidaCobertura" value="<1año"><span class="ind"></span><span class="label-text">Menos de 1 año de mis ingresos</span></label>
+        <label class="option-card"><input type="radio" name="vidaCobertura" value="1-3años"><span class="ind"></span><span class="label-text">Entre 1 y 3 años de ingresos</span></label>
+        <label class="option-card"><input type="radio" name="vidaCobertura" value="3-7años"><span class="ind"></span><span class="label-text">Entre 3 y 7 años de ingresos</span></label>
+        <label class="option-card"><input type="radio" name="vidaCobertura" value="7+años"><span class="ind"></span><span class="label-text">Más de 7 años (estoy bien protegido)</span></label>
+        <label class="option-card"><input type="radio" name="vidaCobertura" value="Nolose"><span class="ind"></span><span class="label-text">No lo sé con certeza</span></label>
+      </div>
+    </div>
+    <div class="insight-box">
+      <span class="icon">🛡️</span>
+      <div><strong>Recomendación MetLife:</strong> una suma asegurada equivalente a <strong>7 años de tus ingresos</strong> permite a tu familia mantener su calidad de vida mientras se reorganiza.</div>
+    </div>
+    <div class="field">
+      <label>Si perdieras la capacidad de trabajar, ¿cómo cubrirías tus gastos?</label>
+      <div class="option-group">
+        <label class="option-card"><input type="radio" name="incapacidad" value="Ahorros"><span class="ind"></span><span class="label-text">Usaría mis ahorros</span></label>
+        <label class="option-card"><input type="radio" name="incapacidad" value="Familia"><span class="ind"></span><span class="label-text">Mi familia tendría que mantenerme</span></label>
+        <label class="option-card"><input type="radio" name="incapacidad" value="Seguro"><span class="ind"></span><span class="label-text">Tengo un seguro que lo cubriría</span></label>
+        <label class="option-card"><input type="radio" name="incapacidad" value="No se"><span class="ind"></span><span class="label-text">La verdad, no lo tengo resuelto</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label>¿Qué tipo de Seguro de Vida te hace más sentido hoy?</label>
+      <div class="option-group">
+        <label class="option-card"><input type="radio" name="tipoVida" value="Economico"><span class="ind"></span><span class="label-text">Seguro de Vida económico<small>Máxima protección por la menor prima posible</small></span></label>
+        <label class="option-card"><input type="radio" name="tipoVida" value="VidaAhorro"><span class="ind"></span><span class="label-text">Vida + Ahorro (híbrido)<small>Recupero mi inversión en el futuro</small></span></label>
+        <label class="option-card"><input type="radio" name="tipoVida" value="VidaRetiro"><span class="ind"></span><span class="label-text">Vida + Retiro (deducible de impuestos)<small>Proyecto mi retiro y pago menos impuestos</small></span></label>
+        <label class="option-card"><input type="radio" name="tipoVida" value="Inversion"><span class="ind"></span><span class="label-text">Plan de inversión con seguro mínimo<small>Enfocado 100% en rendimientos</small></span></label>
+        <label class="option-card"><input type="radio" name="tipoVida" value="Nose"><span class="ind"></span><span class="label-text">No lo sé, me gustaría orientación</span></label>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prev()">← Atrás</button>
+      <button class="btn btn-primary" onclick="next()">Siguiente →</button>
+    </div>
+  </div>
+</section>
+
+<!-- PASO 4: GMM -->
+<section class="step" data-step="4">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon red">4</div>
+      <div class="card-title-group"><h2>Gastos Médicos Mayores</h2><p>Una enfermedad grave puede costar lo que tardaste años en ahorrar.</p></div>
+    </div>
+    <div class="field">
+      <label>Si tú o un familiar necesitara ser hospitalizado mañana, ¿cómo lo resolverían?</label>
+      <div class="option-group">
+        <label class="option-card"><input type="radio" name="gmmResuelve" value="Publico"><span class="ind"></span><span class="label-text">Hospital público (IMSS / ISSSTE)</span></label>
+        <label class="option-card"><input type="radio" name="gmmResuelve" value="AhorrosDeuda"><span class="ind"></span><span class="label-text">Ahorros o créditos / préstamos</span></label>
+        <label class="option-card"><input type="radio" name="gmmResuelve" value="SeguroActual"><span class="ind"></span><span class="label-text">Con el seguro que ya tengo</span></label>
+        <label class="option-card"><input type="radio" name="gmmResuelve" value="SinSolucion"><span class="ind"></span><span class="label-text">No tendría cómo afrontarlo</span></label>
+      </div>
+    </div>
+    <div class="warning-box">
+      <span class="icon">⚠️</span>
+      <div>Una cirugía o enfermedad grave en hospital privado puede costar <strong>entre $300,000 y más de $2,000,000 MXN</strong>. Sin seguro, ese golpe sale directo de tu patrimonio.</div>
+    </div>
+    <div class="field">
+      <label>¿Cuentas actualmente con Seguro de Gastos Médicos Mayores?</label>
+      <div class="option-group grid-2">
+        <label class="option-card"><input type="radio" name="tieneGMM" value="Si"><span class="ind"></span><span class="label-text">Sí, cuento con uno</span></label>
+        <label class="option-card"><input type="radio" name="tieneGMM" value="EmpresaSolo"><span class="ind"></span><span class="label-text">Sólo el de la empresa</span></label>
+        <label class="option-card"><input type="radio" name="tieneGMM" value="No"><span class="ind"></span><span class="label-text">No tengo</span></label>
+        <label class="option-card"><input type="radio" name="tieneGMM" value="Vencido"><span class="ind"></span><span class="label-text">Lo tenía, lo cancelé</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label>¿Quiénes te interesaría que estuvieran protegidos?</label>
+      <div class="option-group grid-2">
+        <label class="option-card check"><input type="checkbox" name="proteger" value="Yo mismo"><span class="ind"></span><span class="label-text">Yo mismo</span></label>
+        <label class="option-card check"><input type="checkbox" name="proteger" value="Pareja"><span class="ind"></span><span class="label-text">Mi pareja</span></label>
+        <label class="option-card check"><input type="checkbox" name="proteger" value="Hijos"><span class="ind"></span><span class="label-text">Mis hij@s</span></label>
+        <label class="option-card check"><input type="checkbox" name="proteger" value="Padres"><span class="ind"></span><span class="label-text">Mis padres</span></label>
+      </div>
+    </div>
+    <div class="insight-box">
+      <span class="icon">🏥</span>
+      <div><strong>Recomendación MetLife:</strong> busca un plan con <strong>deducible de 1 a 2 meses de tu ingreso</strong>. Así la protección funciona cuando realmente la necesitas.</div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prev()">← Atrás</button>
+      <button class="btn btn-primary" onclick="next()">Siguiente →</button>
+    </div>
+  </div>
+</section>
+
+<!-- PASO 5: PRESUPUESTO -->
+<section class="step" data-step="5">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">5</div>
+      <div class="card-title-group"><h2>Tu presupuesto para protegerte</h2><p>Sin compromiso. Solo para preparar un ejercicio a tu medida.</p></div>
+    </div>
+    <div class="field">
+      <label>¿Qué cantidad podrías aportar al año para tu Seguro de Vida / Ahorro / Inversión?</label>
+      <div class="option-group">
+        <label class="option-card"><input type="radio" name="presupuesto" value="15-20k"><span class="ind"></span><span class="label-text">$15,000 – $20,000 anuales</span></label>
+        <label class="option-card"><input type="radio" name="presupuesto" value="25-30k"><span class="ind"></span><span class="label-text">$25,000 – $30,000 anuales</span></label>
+        <label class="option-card"><input type="radio" name="presupuesto" value="35-40k"><span class="ind"></span><span class="label-text">$35,000 – $40,000 anuales</span></label>
+        <label class="option-card"><input type="radio" name="presupuesto" value="45-50k"><span class="ind"></span><span class="label-text">$45,000 – $50,000 anuales</span></label>
+        <label class="option-card"><input type="radio" name="presupuesto" value="55-60k"><span class="ind"></span><span class="label-text">$55,000 – $60,000 anuales</span></label>
+        <label class="option-card"><input type="radio" name="presupuesto" value="60k+"><span class="ind"></span><span class="label-text">Más de $60,000 anuales</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label>¿Qué tan pronto te gustaría tener resuelta tu protección?</label>
+      <div class="option-group grid-2">
+        <label class="option-card"><input type="radio" name="urgencia" value="YA"><span class="ind"></span><span class="label-text">Lo antes posible</span></label>
+        <label class="option-card"><input type="radio" name="urgencia" value="1-3m"><span class="ind"></span><span class="label-text">En 1 a 3 meses</span></label>
+        <label class="option-card"><input type="radio" name="urgencia" value="3-6m"><span class="ind"></span><span class="label-text">En 3 a 6 meses</span></label>
+        <label class="option-card"><input type="radio" name="urgencia" value="Infoprimero"><span class="ind"></span><span class="label-text">Primero quiero información</span></label>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prev()">← Atrás</button>
+      <button class="btn btn-primary" onclick="next()">Ver mi diagnóstico →</button>
+    </div>
+  </div>
+</section>
+
+<!-- PASO 6: DIAGNÓSTICO + ENVÍO -->
+<section class="step" data-step="6">
+  <div class="card">
+    <div class="summary-hero">
+      <div class="icon-big">🎯</div>
+      <h2 id="summaryGreeting">¡Listo, tu diagnóstico está completo!</h2>
+      <p>Esto es lo que detectamos sobre tu nivel de protección hoy.</p>
+    </div>
+    <div class="scorecard">
+      <div class="score-pill"><div class="label">Nivel de protección</div><div class="value" id="nivelProteccion">—</div></div>
+      <div class="score-pill"><div class="label">Prioridad recomendada</div><div class="value" id="prioridad">—</div></div>
+    </div>
+    <ul class="recommendation-list" id="recomendaciones"></ul>
+    <div class="cta-box">
+      <span class="mini-tag">Último paso</span>
+      <h3>¿Quieres recibir tu demo personalizado?</h3>
+      <p>Al enviar, un asesor <strong>MetLife / Seguros Norhein</strong> te contactará con un plan a tu medida con primas reales. <strong>Sin costo y sin compromiso.</strong></p>
+    </div>
+    <div class="field" style="margin-top: 24px;">
+      <label>¿Mejor horario para que te contactemos?</label>
+      <div class="option-group grid-2">
+        <label class="option-card"><input type="radio" name="horario" value="Manana"><span class="ind"></span><span class="label-text">Por la mañana</span></label>
+        <label class="option-card"><input type="radio" name="horario" value="Tarde"><span class="ind"></span><span class="label-text">Por la tarde</span></label>
+        <label class="option-card"><input type="radio" name="horario" value="Noche"><span class="ind"></span><span class="label-text">Noche (después de las 7)</span></label>
+        <label class="option-card"><input type="radio" name="horario" value="Finde"><span class="ind"></span><span class="label-text">Fin de semana</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label>¿Conoces a alguien que también podría beneficiarse? <small style="color:var(--text-muted);font-weight:400;">(opcional)</small></label>
+      <input type="text" id="referido1Nombre" placeholder="Nombre de la persona">
+      <input type="tel" id="referido1Tel" placeholder="Teléfono" style="margin-top: 8px;">
+      <div class="hint">Les regalamos una asesoría de cortesía de nuestra parte.</div>
+    </div>
+    <div class="field">
+      <label>Comentarios adicionales <small style="color:var(--text-muted);font-weight:400;">(opcional)</small></label>
+      <textarea id="comentarios" placeholder="Algo que quieras compartir con tu asesor..."></textarea>
+    </div>
+    <div class="consent-check">
+      Al enviar, autorizas a Seguros Norhein / MetLife a contactarte para fines de asesoría. Tu información es 100% confidencial.
+    </div>
+    <button class="btn btn-submit" id="btnEnviar" onclick="enviarDiagnostico()">
+      <span id="btnEnviarText">Enviar mi diagnóstico →</span>
+    </button>
+  </div>
+</section>
+
+<!-- PASO 7: CONFIRMACIÓN -->
+<section class="step" data-step="7">
+  <div class="card">
+    <div class="success-card">
+      <div class="big-check">✓</div>
+      <h2>¡Gracias por tu confianza!</h2>
+      <p>Tu diagnóstico fue enviado correctamente a tu asesor <strong>MetLife / Seguros Norhein</strong>. Nos pondremos en contacto contigo en las próximas 24 horas en el horario que indicaste.</p>
+      <div class="ticket-box">
+        <div class="ticket-label">Folio de tu encuesta</div>
+        <div class="ticket-id" id="ticketId">—</div>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted);">Guarda este folio por si necesitas referenciar tu encuesta.</p>
+      <div class="contact-info">
+        <h4>📞 ¿Necesitas contactarnos antes?</h4>
+        <p>
+          <strong id="contactNombre">Promotoría Seguros Norhein</strong><br>
+          WhatsApp / Tel: <strong id="contactTel">442 573 5373</strong><br>
+          <span id="contactMail">contacto@segurosnorhein.com</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="app-footer">
+  <strong>Promotoría Seguros Norhein</strong> · Agente autorizado MetLife México<br>
+  Diagnóstico informativo · No constituye contrato ni oferta vinculante
+</footer>
+
+<script>
+'use strict';
+const STEPS = [
+  { id: 0, label: 'Inicio' }, { id: 1, label: 'Tú' }, { id: 2, label: 'Finanzas' },
+  { id: 3, label: 'Vida' }, { id: 4, label: 'GMM' }, { id: 5, label: 'Presupuesto' },
+  { id: 6, label: 'Diagnóstico' }, { id: 7, label: 'Listo' }
+];
+let currentStep = 0;
+
+function renderProgress() {
+  const wrap = document.getElementById('progress');
+  wrap.innerHTML = STEPS.map((s, i) => {
+    const cls = i < currentStep ? 'done' : (i === currentStep ? 'active' : '');
+    return `<div class="step-dot ${cls}"><span class="circle">${i < currentStep ? '✓' : i}</span><span class="label">${s.label}</span></div>`;
+  }).join('');
+}
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+  const el = document.querySelector(`.step[data-step="${n}"]`);
+  if (el) el.classList.add('active');
+  currentStep = n;
+  renderProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function next() {
+  if (currentStep === 5) buildSummary();
+  if (currentStep < STEPS.length - 1) showStep(currentStep + 1);
+}
+function prev() { if (currentStep > 0) showStep(currentStep - 1); }
+function validateAndNext(step) {
+  if (step === 1) {
+    const nombre = document.getElementById('nombre').value.trim();
+    const telefono = document.getElementById('telefono').value.trim();
+    if (!nombre) { alert('Por favor ingresa tu nombre.'); return; }
+    if (!telefono) { alert('Por favor ingresa tu teléfono.'); return; }
+  }
+  next();
+}
+
+function getData() {
+  const g = id => (document.getElementById(id) || {}).value || '';
+  const getRadio = name => { const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ''; };
+  const getCheck = name => Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(i => i.value);
+  return {
+    nombre: g('nombre'), edad: g('edad'), telefono: g('telefono'), correo: g('correo'),
+    ocupacion: g('ocupacion'), estadoCivil: getRadio('estadoCivil'), dependientes: getRadio('dependientes'),
+    ingreso: getRadio('ingreso'), ahorro: getRadio('ahorro'), vidaCobertura: getRadio('vidaCobertura'),
+    incapacidad: getRadio('incapacidad'), tipoVida: getRadio('tipoVida'),
+    gmmResuelve: getRadio('gmmResuelve'), tieneGMM: getRadio('tieneGMM'),
+    proteger: getCheck('proteger'), presupuesto: getRadio('presupuesto'),
+    urgencia: getRadio('urgencia'), horario: getRadio('horario'),
+    referido1Nombre: g('referido1Nombre'), referido1Tel: g('referido1Tel'),
+    comentarios: g('comentarios')
+  };
+}
+
+function diagnosticar(d) {
+  let scoreVida = 0, scoreGMM = 0;
+  const mapaVida = { 'Nada': 0, '<1año': 1, '1-3años': 2, '3-7años': 4, '7+años': 5, 'Nolose': 1 };
+  scoreVida = mapaVida[d.vidaCobertura] ?? 0;
+  if (d.incapacidad === 'Seguro') scoreVida += 1;
+  const mapaGMM = { 'SeguroActual': 4, 'EmpresaSolo': 2, 'AhorrosDeuda': 1, 'Publico': 1, 'SinSolucion': 0 };
+  scoreGMM = (mapaGMM[d.gmmResuelve] ?? 0);
+  if (d.tieneGMM === 'Si') scoreGMM += 2;
+  else if (d.tieneGMM === 'EmpresaSolo') scoreGMM += 1;
+  const total = Math.min(12, scoreVida + scoreGMM);
+  let nivel, prioridad;
+  if (total <= 3) { nivel = '🔴 Expuesto'; prioridad = 'Protección urgente'; }
+  else if (total <= 6) { nivel = '🟡 Parcial'; prioridad = 'Complementar coberturas'; }
+  else if (total <= 9) { nivel = '🟢 Bueno'; prioridad = 'Optimizar y ahorrar'; }
+  else { nivel = '⭐ Excelente'; prioridad = 'Estrategia patrimonial'; }
+  const recs = [];
+  if (scoreVida <= 2) recs.push('Contratar un Seguro de Vida de al menos 7 años de tus ingresos para proteger a tu familia.');
+  else if (scoreVida <= 4) recs.push('Ampliar tu suma asegurada de Vida hasta alcanzar 7 años de ingresos.');
+  else recs.push('Revisar si tu suma asegurada sigue siendo suficiente conforme crecen tus ingresos.');
+  if (d.tipoVida === 'VidaAhorro') recs.push('Explorar plan Vida + Ahorro MetLife para recuperar tu inversión.');
+  if (d.tipoVida === 'VidaRetiro') recs.push('Explorar plan Vida + Retiro deducible de impuestos (artículo 151 LISR).');
+  if (d.tipoVida === 'Inversion') recs.push('Plan de inversión MetLife con protección mínima incluida.');
+  if (d.tipoVida === 'Nose' || d.tipoVida === '') recs.push('Agendar sesión de orientación sobre tipos de Seguro de Vida.');
+  if (scoreGMM <= 2) recs.push('Contratar Seguro de Gastos Médicos Mayores MetLife con deducible accesible (1-2 meses de ingreso).');
+  else if (scoreGMM <= 4) recs.push('Evaluar complemento al GMM actual para reducir deducible / coaseguro.');
+  if (d.proteger && d.proteger.length > 0) recs.push(`Incluir en el plan de GMM a: ${d.proteger.join(', ')}.`);
+  if (d.ahorro === 'Nada' || d.ahorro === '<5%') {
+    const primaSugerida = calcularPrimaAnualSugerida(d.ingreso);
+    if (primaSugerida) {
+      recs.push(`Iniciar hábito de ahorro con una prima anual equivalente al 10% de tu ingreso (aproximadamente $${primaSugerida.toLocaleString('es-MX')} al año).`);
+    } else {
+      recs.push('Iniciar hábito de ahorro con una prima anual equivalente al 10% de tu ingreso anual.');
+    }
+  }
+  return { nivel, prioridad, scoreVida, scoreGMM, total, recs };
+}
+
+// Convierte el rango de ingreso mensual marcado a una prima anual sugerida (10% del ingreso anual).
+// Devuelve null si el prospecto no proporcionó ingreso.
+function calcularPrimaAnualSugerida(rangoIngreso) {
+  const mapaIngresoMensual = {
+    '<20k': 15000,
+    '20-40k': 30000,
+    '40-70k': 55000,
+    '70-120k': 95000,
+    '120k+': 140000
+  };
+  const mensualEstimado = mapaIngresoMensual[rangoIngreso];
+  if (!mensualEstimado) return null;
+  // 10% del ingreso anual, redondeado al múltiplo de $1,000 más cercano
+  return Math.round(mensualEstimado * 12 * 0.10 / 1000) * 1000;
+}
+
+function buildSummary() {
+  const d = getData();
+  const r = diagnosticar(d);
+  document.getElementById('summaryGreeting').textContent = `¡Listo, ${d.nombre.split(' ')[0] || 'bienvenid@'}!`;
+  document.getElementById('nivelProteccion').textContent = r.nivel;
+  document.getElementById('prioridad').textContent = r.prioridad;
+  document.getElementById('recomendaciones').innerHTML = r.recs.map(x => `<li><span class="check-icon">✓</span><span>${x}</span></li>`).join('');
+}
+
+async function enviarDiagnostico() {
+  const btn = document.getElementById('btnEnviar');
+  const btnText = document.getElementById('btnEnviarText');
+  btn.disabled = true;
+  btnText.innerHTML = '<span class="spinner"></span> Enviando...';
+
+  const data = getData();
+  const diagnostico = diagnosticar(data);
+  const payload = { ...data, diagnostico, fechaEnvio: new Date().toISOString() };
+
+  const url = window.APP_CONFIG.WEBHOOK_URL;
+  if (!url || url === 'PEGAR_AQUI_LA_URL_DE_APPS_SCRIPT') {
+    alert('⚠️ El aplicativo aún no está configurado. Avísale a tu asesor que falta la URL del Apps Script en index.html.');
+    btn.disabled = false;
+    btnText.textContent = 'Enviar mi diagnóstico →';
+    return;
+  }
+
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const result = await resp.json();
+    if (result.ok) {
+      document.getElementById('ticketId').textContent = result.id || '—';
+      document.getElementById('contactNombre').textContent = window.APP_CONFIG.ASESOR_NOMBRE;
+      document.getElementById('contactTel').textContent = window.APP_CONFIG.ASESOR_TELEFONO;
+      document.getElementById('contactMail').textContent = window.APP_CONFIG.ASESOR_CORREO;
+      showStep(7);
+    } else {
+      throw new Error(result.error || 'Error desconocido');
+    }
+  } catch (err) {
+    alert('❌ No pudimos enviar tu encuesta. Revisa tu conexión e intenta de nuevo.\n\nDetalle: ' + err.message);
+    btn.disabled = false;
+    btnText.textContent = 'Enviar mi diagnóstico →';
+  }
+}
+
+renderProgress();
+</script>
+</body>
+</html>

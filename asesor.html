@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Tablero del Asesor · Norhein / MetLife</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --metlife-blue: #0090DA;
+    --metlife-blue-dark: #0073B0;
+    --metlife-navy: #002F6C;
+    --norhein-red: #C8102E;
+    --norhein-red-dark: #9C0C24;
+    --accent-gold: #D4A017;
+    --bg: #F4F6FA;
+    --panel: #FFFFFF;
+    --panel-alt: #F9FAFC;
+    --text: #1A2332;
+    --text-soft: #5B6B82;
+    --text-muted: #94A0B3;
+    --border: #E2E7F0;
+    --border-strong: #CBD4E1;
+    --success: #0E9F6E;
+    --warn: #E67E22;
+    --danger: #C8102E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+  header { background: linear-gradient(135deg, var(--metlife-navy), var(--metlife-blue-dark)); color: #fff; padding: 16px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 10; }
+  .header-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand .logo-metlife-plate { background: #fff; padding: 6px 12px; border-radius: 7px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); display: inline-flex; align-items: center; }
+  .brand .logo-metlife-img { display: block; height: 26px; width: auto; }
+  .brand .logo-norhein-img { display: block; height: 46px; width: auto; mix-blend-mode: screen; filter: brightness(1.15) contrast(1.1); }
+  .brand-divider-vt { width: 1px; height: 30px; background: rgba(255,255,255,0.3); }
+  .brand .text h1 { font-size: 16px; font-weight: 700; color: #fff; }
+  .brand .text small { font-size: 11px; color: rgba(255,255,255,0.75); text-transform: uppercase; letter-spacing: 1px; }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+  .pill { background: rgba(255,255,255,0.15); color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .pill-red { background: var(--norhein-red); }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  /* LOGIN */
+  .login-card { max-width: 420px; margin: 80px auto; background: var(--panel); border-radius: 16px; box-shadow: 0 10px 40px rgba(0,47,108,0.15); padding: 40px 32px; text-align: center; }
+  .login-card .icon-big { width: 70px; height: 70px; margin: 0 auto 20px; border-radius: 50%; background: linear-gradient(135deg, var(--metlife-navy), var(--metlife-blue)); display: flex; align-items: center; justify-content: center; font-size: 32px; color: #fff; }
+  .login-card h2 { font-size: 22px; color: var(--metlife-navy); margin-bottom: 8px; }
+  .login-card p { color: var(--text-soft); font-size: 14px; margin-bottom: 24px; }
+  .login-card input { width: 100%; padding: 14px 16px; border: 1.5px solid var(--border-strong); border-radius: 10px; font-size: 15px; font-family: inherit; margin-bottom: 14px; }
+  .login-card input:focus { outline: none; border-color: var(--metlife-blue); box-shadow: 0 0 0 3px rgba(0,144,218,0.15); }
+  .login-card button { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--metlife-blue), var(--metlife-blue-dark)); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .login-card button:hover { opacity: 0.92; }
+  .login-card .err { color: var(--danger); font-size: 13px; margin-top: 10px; display: none; }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  @media (max-width: 700px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card { background: var(--panel); border-radius: 12px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(0,47,108,0.06); border: 1px solid var(--border); }
+  .stat-card .label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .stat-card .value { font-size: 26px; font-weight: 800; color: var(--metlife-navy); margin-top: 4px; }
+  .stat-card .sub { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
+  .stat-card.red .value { color: var(--norhein-red); }
+  .stat-card.green .value { color: var(--success); }
+  .stat-card.gold .value { color: var(--accent-gold); }
+
+  /* TOOLBAR */
+  .toolbar { background: var(--panel); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,47,108,0.05); }
+  .toolbar input[type="search"] { flex: 1; min-width: 200px; padding: 10px 14px; border: 1.5px solid var(--border-strong); border-radius: 8px; font-family: inherit; font-size: 14px; }
+  .toolbar input[type="search"]:focus { outline: none; border-color: var(--metlife-blue); }
+  .toolbar select { padding: 10px 14px; border: 1.5px solid var(--border-strong); border-radius: 8px; font-family: inherit; font-size: 14px; background: #fff; }
+  .toolbar button { padding: 10px 14px; border-radius: 8px; border: 1.5px solid var(--border-strong); background: var(--panel); color: var(--text-soft); font-weight: 600; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .toolbar button:hover { background: var(--panel-alt); color: var(--text); }
+  .toolbar button.primary { background: var(--metlife-blue); color: #fff; border-color: var(--metlife-blue); }
+  .toolbar button.primary:hover { background: var(--metlife-blue-dark); }
+
+  /* TABLE */
+  .table-wrap { background: var(--panel); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,47,108,0.05); }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead { background: var(--metlife-navy); color: #fff; }
+  thead th { padding: 14px 16px; text-align: left; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; cursor: pointer; }
+  tbody tr:hover { background: #F0F8FD; }
+  tbody tr.unseen { background: #FFFBEB; }
+  tbody tr.unseen:hover { background: #FEF3C7; }
+  tbody td { padding: 14px 16px; white-space: nowrap; }
+  tbody td.multi { white-space: normal; max-width: 180px; }
+  .nivel-tag { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .nivel-rojo { background: #FEE2E2; color: #7A1220; }
+  .nivel-amarillo { background: #FEF3C7; color: #78350F; }
+  .nivel-verde { background: #D1FAE5; color: #064E3B; }
+  .nivel-azul { background: #DBEAFE; color: #1E3A8A; }
+  .btn-row { display: inline-flex; gap: 6px; }
+  .btn-sm { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border-strong); background: #fff; color: var(--text-soft); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .btn-sm:hover { background: var(--panel-alt); }
+  .btn-sm.pdf { background: var(--norhein-red); color: #fff; border-color: var(--norhein-red); }
+  .btn-sm.pdf:hover { background: var(--norhein-red-dark); }
+  .btn-sm.view { background: var(--metlife-blue); color: #fff; border-color: var(--metlife-blue); }
+  .btn-sm.view:hover { background: var(--metlife-blue-dark); }
+
+  .empty { padding: 60px 20px; text-align: center; color: var(--text-muted); font-size: 14px; }
+  .empty .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+
+  /* MODAL */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: flex-start; justify-content: center; padding: 30px 20px; z-index: 100; overflow-y: auto; }
+  .modal-backdrop.active { display: flex; }
+  .modal { background: var(--panel); border-radius: 16px; max-width: 720px; width: 100%; max-height: calc(100vh - 60px); overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+  .modal-header { padding: 20px 24px; background: linear-gradient(135deg, var(--metlife-navy), var(--metlife-blue-dark)); color: #fff; border-radius: 16px 16px 0 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .modal-header h3 { font-size: 20px; font-weight: 700; }
+  .modal-header .subtitle { font-size: 13px; color: rgba(255,255,255,0.8); margin-top: 4px; }
+  .modal-close { background: rgba(255,255,255,0.2); color: #fff; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .modal-close:hover { background: rgba(255,255,255,0.3); }
+  .modal-body { padding: 24px; }
+  .detail-section { margin-bottom: 22px; }
+  .detail-section h4 { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  @media (max-width: 500px) { .detail-grid { grid-template-columns: 1fr; } }
+  .detail-item { padding: 10px 12px; background: var(--panel-alt); border-radius: 8px; border-left: 3px solid var(--metlife-blue); }
+  .detail-item .l { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .detail-item .v { font-size: 14px; color: var(--text); margin-top: 2px; font-weight: 500; }
+  .recs { list-style: none; }
+  .recs li { padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px; display: flex; gap: 8px; align-items: flex-start; }
+  .recs li::before { content: "✓"; color: var(--success); font-weight: 800; }
+  .recs li:last-child { border-bottom: none; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .modal-footer button { padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; border: none; }
+
+  .loading { text-align: center; padding: 60px; color: var(--text-muted); }
+  .spinner-big { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--metlife-blue); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .mobile-hide { }
+  @media (max-width: 700px) { .mobile-hide { display: none; } }
+</style>
+</head>
+<body>
+
+<!-- ======================== CONFIGURACIÓN ========================
+     Pega la URL del Apps Script y define la contraseña del asesor.
+     Debe coincidir con ADMIN_TOKEN en apps-script.gs
+================================================================== -->
+<script>
+  window.APP_CONFIG = {
+    WEBHOOK_URL: 'https://script.google.com/macros/s/AKfycbx3jocDmQpblpRVaLvsvx9rBt2cdRvhUC71q5rbF5goqSObsIWSKdL5cVVbNHodtG8/exec',
+    ADMIN_TOKEN: 'norhein-metlife-2026-xyz789'
+  };
+</script>
+
+<!-- LOGIN -->
+<div id="loginView">
+  <div class="login-card">
+    <div class="icon-big">🔒</div>
+    <h2>Tablero del Asesor</h2>
+    <p>Acceso privado para asesores MetLife / Seguros Norhein</p>
+    <input type="password" id="passInput" placeholder="Contraseña de acceso" autofocus onkeydown="if(event.key==='Enter')doLogin()">
+    <button onclick="doLogin()">Entrar al tablero</button>
+    <div class="err" id="loginErr">❌ Contraseña incorrecta</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashView" style="display:none;">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo-metlife-plate">
+          <img src="logo-metlife.png" alt="MetLife" class="logo-metlife-img">
+        </div>
+        <div class="brand-divider-vt"></div>
+        <img src="logo-norhein.png" alt="Seguros Norhein" class="logo-norhein-img">
+        <div class="text" style="margin-left:10px;">
+          <h1>Tablero del Asesor</h1>
+          <small>Privado · Solo asesores autorizados</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="pill pill-red mobile-hide">PRIVADO</span>
+        <button onclick="logout()" class="btn-sm">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats-row">
+      <div class="stat-card"><div class="label">Total encuestas</div><div class="value" id="statTotal">—</div><div class="sub">Todas las fechas</div></div>
+      <div class="stat-card red"><div class="label">Hoy</div><div class="value" id="statHoy">—</div><div class="sub">Nuevas respuestas</div></div>
+      <div class="stat-card green"><div class="label">Urgentes</div><div class="value" id="statUrg">—</div><div class="sub">"Lo antes posible"</div></div>
+      <div class="stat-card gold"><div class="label">Expuestos</div><div class="value" id="statExp">—</div><div class="sub">Nivel 🔴</div></div>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="🔍 Buscar por nombre, teléfono, folio..." oninput="renderTable()">
+      <select id="filterNivel" onchange="renderTable()">
+        <option value="">Todos los niveles</option>
+        <option value="🔴 Expuesto">🔴 Expuesto</option>
+        <option value="🟡 Parcial">🟡 Parcial</option>
+        <option value="🟢 Bueno">🟢 Bueno</option>
+        <option value="⭐ Excelente">⭐ Excelente</option>
+      </select>
+      <select id="filterUrg" onchange="renderTable()">
+        <option value="">Toda urgencia</option>
+        <option value="YA">Lo antes posible</option>
+        <option value="1-3m">1 a 3 meses</option>
+        <option value="3-6m">3 a 6 meses</option>
+        <option value="Infoprimero">Primero información</option>
+      </select>
+      <button onclick="cargarDatos()" class="primary">↻ Actualizar</button>
+      <button onclick="exportarCSV()">⬇️ CSV</button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <div class="loading" id="loading">
+          <div class="spinner-big"></div>
+          Cargando respuestas...
+        </div>
+        <table id="tabla" style="display:none;">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Folio</th>
+              <th>Nombre</th>
+              <th class="mobile-hide">Teléfono</th>
+              <th class="mobile-hide">Nivel</th>
+              <th class="mobile-hide">Urgencia</th>
+              <th class="mobile-hide">Presupuesto</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty" id="empty" style="display:none;">
+          <div class="icon">📭</div>
+          <div>Aún no hay respuestas o ninguna coincide con los filtros.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL DE DETALLE -->
+<div class="modal-backdrop" id="modal" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal" id="modalContent">
+    <div class="modal-header">
+      <div>
+        <h3 id="mTitle">Detalle</h3>
+        <div class="subtitle" id="mSub">—</div>
+      </div>
+      <button class="modal-close" onclick="cerrarModal()">×</button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="cerrarModal()">Cerrar</button>
+      <button class="btn-sm view" id="mWhats">💬 WhatsApp</button>
+      <button class="btn-sm pdf" id="mPdf">📄 Descargar PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+let DATOS = [];
+let SELECTED = null;
+
+// ====== AUTH ======
+function doLogin() {
+  const pass = document.getElementById('passInput').value;
+  if (pass === window.APP_CONFIG.ADMIN_TOKEN) {
+    sessionStorage.setItem('auth', '1');
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('dashView').style.display = 'block';
+    cargarDatos();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+}
+function logout() {
+  sessionStorage.removeItem('auth');
+  location.reload();
+}
+if (sessionStorage.getItem('auth') === '1') {
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('dashView').style.display = 'block';
+  setTimeout(cargarDatos, 100);
+}
+
+// ====== CARGA ======
+async function cargarDatos() {
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('tabla').style.display = 'none';
+  document.getElementById('empty').style.display = 'none';
+
+  const url = window.APP_CONFIG.WEBHOOK_URL;
+  if (!url || url === 'PEGAR_AQUI_LA_URL_DE_APPS_SCRIPT') {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('empty').style.display = 'block';
+    document.getElementById('empty').innerHTML = '<div class="icon">⚙️</div><div>Falta configurar la URL del Apps Script en asesor.html</div>';
+    return;
+  }
+
+  try {
+    const resp = await fetch(`${url}?token=${encodeURIComponent(window.APP_CONFIG.ADMIN_TOKEN)}`);
+    const result = await resp.json();
+    if (!result.ok) throw new Error(result.error || 'Sin acceso');
+    DATOS = result.items || [];
+    actualizarStats();
+    renderTable();
+  } catch (err) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('empty').style.display = 'block';
+    document.getElementById('empty').innerHTML = `<div class="icon">⚠️</div><div>Error cargando datos: ${err.message}</div>`;
+  }
+}
+
+function actualizarStats() {
+  const hoy = new Date().toISOString().slice(0, 10);
+  const total = DATOS.length;
+  const hoyCount = DATOS.filter(d => String(d.fecha).startsWith(hoy)).length;
+  const urg = DATOS.filter(d => d.urgencia === 'YA').length;
+  const exp = DATOS.filter(d => String(d.nivel).includes('Expuesto')).length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statHoy').textContent = hoyCount;
+  document.getElementById('statUrg').textContent = urg;
+  document.getElementById('statExp').textContent = exp;
+}
+
+// ====== TABLA ======
+function renderTable() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const fNivel = document.getElementById('filterNivel').value;
+  const fUrg = document.getElementById('filterUrg').value;
+
+  const filtrados = DATOS.filter(d => {
+    if (fNivel && d.nivel !== fNivel) return false;
+    if (fUrg && d.urgencia !== fUrg) return false;
+    if (q) {
+      const blob = `${d.nombre} ${d.telefono} ${d.correo} ${d.id}`.toLowerCase();
+      if (!blob.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const tbody = document.getElementById('tbody');
+  document.getElementById('loading').style.display = 'none';
+  if (filtrados.length === 0) {
+    document.getElementById('tabla').style.display = 'none';
+    document.getElementById('empty').style.display = 'block';
+    return;
+  }
+  document.getElementById('tabla').style.display = 'table';
+  document.getElementById('empty').style.display = 'none';
+
+  tbody.innerHTML = filtrados.map((d, i) => {
+    const fecha = formatearFecha(d.fecha);
+    const nivelClass = nivelClassOf(d.nivel);
+    const urgLabel = urgenciaLabel(d.urgencia);
+    return `
+      <tr onclick="abrirDetalle(${DATOS.indexOf(d)})">
+        <td>${fecha}</td>
+        <td><strong>${d.id || '—'}</strong></td>
+        <td>${d.nombre || '—'}</td>
+        <td class="mobile-hide">${d.telefono || '—'}</td>
+        <td class="mobile-hide"><span class="nivel-tag ${nivelClass}">${d.nivel || '—'}</span></td>
+        <td class="mobile-hide">${urgLabel}</td>
+        <td class="mobile-hide">${d.presupuesto || '—'}</td>
+        <td onclick="event.stopPropagation()">
+          <div class="btn-row">
+            <button class="btn-sm view" onclick="abrirDetalle(${DATOS.indexOf(d)})">Ver</button>
+            <button class="btn-sm pdf" onclick="descargarPDF(${DATOS.indexOf(d)})">PDF</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function formatearFecha(f) {
+  try {
+    const d = new Date(f);
+    return d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  } catch { return f; }
+}
+function nivelClassOf(n) {
+  if (!n) return '';
+  if (n.includes('Expuesto')) return 'nivel-rojo';
+  if (n.includes('Parcial')) return 'nivel-amarillo';
+  if (n.includes('Bueno')) return 'nivel-verde';
+  if (n.includes('Excelente')) return 'nivel-azul';
+  return '';
+}
+function urgenciaLabel(u) {
+  const m = { 'YA': '🔥 Urgente', '1-3m': '1-3 meses', '3-6m': '3-6 meses', 'Infoprimero': 'Solo info' };
+  return m[u] || u || '—';
+}
+
+// ====== MODAL ======
+function abrirDetalle(i) {
+  const d = DATOS[i];
+  SELECTED = d;
+  document.getElementById('mTitle').textContent = d.nombre || '—';
+  document.getElementById('mSub').textContent = `Folio ${d.id} · ${formatearFecha(d.fecha)}`;
+
+  const recs = (d._raw && d._raw.diagnostico && d._raw.diagnostico.recs) ? d._raw.diagnostico.recs : [];
+  const protegerArr = typeof d.proteger === 'string' ? d.proteger : (Array.isArray(d.proteger) ? d.proteger.join(', ') : '—');
+
+  document.getElementById('mBody').innerHTML = `
+    <div class="detail-section">
+      <h4>Diagnóstico</h4>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="l">Nivel</div><div class="v">${d.nivel || '—'}</div></div>
+        <div class="detail-item"><div class="l">Prioridad</div><div class="v">${d.prioridad || '—'}</div></div>
+        <div class="detail-item"><div class="l">Puntaje Vida</div><div class="v">${d.scoreVida || 0}/6</div></div>
+        <div class="detail-item"><div class="l">Puntaje GMM</div><div class="v">${d.scoreGMM || 0}/6</div></div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <h4>Contacto</h4>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="l">Teléfono</div><div class="v">${d.telefono || '—'}</div></div>
+        <div class="detail-item"><div class="l">Correo</div><div class="v">${d.correo || '—'}</div></div>
+        <div class="detail-item"><div class="l">Edad</div><div class="v">${d.edad || '—'}</div></div>
+        <div class="detail-item"><div class="l">Ocupación</div><div class="v">${d.ocupacion || '—'}</div></div>
+        <div class="detail-item"><div class="l">Estado civil</div><div class="v">${d.estadoCivil || '—'}</div></div>
+        <div class="detail-item"><div class="l">Dependientes</div><div class="v">${d.dependientes || '—'}</div></div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <h4>Perfil financiero</h4>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="l">Ingreso mensual</div><div class="v">${d.ingreso || '—'}</div></div>
+        <div class="detail-item"><div class="l">Ahorro mensual</div><div class="v">${d.ahorro || '—'}</div></div>
+        <div class="detail-item"><div class="l">Presupuesto anual</div><div class="v">${d.presupuesto || '—'}</div></div>
+        <div class="detail-item"><div class="l">Urgencia</div><div class="v">${urgenciaLabel(d.urgencia)}</div></div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <h4>Seguro de Vida</h4>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="l">Cobertura actual</div><div class="v">${d.vidaCobertura || '—'}</div></div>
+        <div class="detail-item"><div class="l">Plan ante incapacidad</div><div class="v">${d.incapacidad || '—'}</div></div>
+        <div class="detail-item"><div class="l">Tipo deseado</div><div class="v">${d.tipoVida || '—'}</div></div>
+      </div>
+    </div>
+    <div class="detail-section">
+      <h4>Gastos Médicos Mayores</h4>
+      <div class="detail-grid">
+        <div class="detail-item"><div class="l">Cómo resolvería hospital</div><div class="v">${d.gmmResuelve || '—'}</div></div>
+        <div class="detail-item"><div class="l">GMM actual</div><div class="v">${d.tieneGMM || '—'}</div></div>
+        <div class="detail-item"><div class="l">A proteger</div><div class="v">${protegerArr || '—'}</div></div>
+        <div class="detail-item"><div class="l">Mejor horario</div><div class="v">${d.horario || '—'}</div></div>
+      </div>
+    </div>
+    ${recs.length ? `<div class="detail-section"><h4>Recomendaciones</h4><ul class="recs">${recs.map(r => `<li>${r}</li>`).join('')}</ul></div>` : ''}
+    ${d.comentarios ? `<div class="detail-section"><h4>Comentarios</h4><div class="detail-item" style="border-left-color:var(--accent-gold);"><div class="v">${d.comentarios}</div></div></div>` : ''}
+    ${d.referido1Nombre ? `<div class="detail-section"><h4>Referido</h4><div class="detail-item" style="border-left-color:var(--success);"><div class="v"><strong>${d.referido1Nombre}</strong> — ${d.referido1Tel || 'sin teléfono'}</div></div></div>` : ''}
+  `;
+
+  // Botones del footer
+  const tel = (d.telefono || '').replace(/[^\d]/g, '');
+  const whatsBtn = document.getElementById('mWhats');
+  if (tel) {
+    whatsBtn.style.display = 'inline-block';
+    whatsBtn.onclick = () => {
+      const msg = encodeURIComponent(`Hola ${(d.nombre || '').split(' ')[0]}, soy tu asesor de MetLife / Seguros Norhein. Recibí tu diagnóstico (folio ${d.id}) y me gustaría agendar el demo sin compromiso que solicitaste.`);
+      window.open(`https://wa.me/52${tel}?text=${msg}`, '_blank');
+    };
+  } else { whatsBtn.style.display = 'none'; }
+  document.getElementById('mPdf').onclick = () => descargarPDF(DATOS.indexOf(d));
+
+  document.getElementById('modal').classList.add('active');
+}
+function cerrarModal() { document.getElementById('modal').classList.remove('active'); }
+
+// Carga una imagen local y la convierte a DataURL (con cache) para embeberla en el PDF.
+const _logoCache = {};
+function cargarLogoPng(src) {
+  if (_logoCache[src]) return Promise.resolve(_logoCache[src]);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      try {
+        _logoCache[src] = { dataUrl: canvas.toDataURL('image/png'), w: img.naturalWidth, h: img.naturalHeight };
+      } catch (_) { _logoCache[src] = null; }
+      resolve(_logoCache[src]);
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+// ====== PDF ======
+async function descargarPDF(i) {
+  const d = DATOS[i];
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+  const PW = doc.internal.pageSize.getWidth();
+  const PH = doc.internal.pageSize.getHeight();
+  const MARGIN = 40;
+  const CW = PW - MARGIN * 2;
+  const NAVY = [0, 47, 108], METBLUE = [0, 144, 218], RED = [200, 16, 46];
+  const GOLD = [212, 160, 23], TEXT = [26, 35, 50], SOFT = [91, 107, 130];
+  const BORDER = [226, 231, 240], LIGHT = [249, 250, 252];
+
+  // Precargar logos
+  const metlifeLogo = await cargarLogoPng('logo-metlife.png');
+  const norheinLogo = await cargarLogoPng('logo-norhein.png');
+
+  // HEADER
+  doc.setFillColor(...NAVY); doc.rect(0, 0, PW, 100, 'F');
+  doc.setFillColor(...METBLUE); doc.rect(0, 100, PW, 4, 'F');
+
+  // --- Logo MetLife (imagen oficial sobre placa blanca) ---
+  const headerCenterY = 50;
+  if (metlifeLogo) {
+    const mlH = 26;
+    const mlAspect = metlifeLogo.w / metlifeLogo.h;
+    const mlW = mlH * mlAspect;
+    const plateW = mlW + 20;
+    const plateH = mlH + 14;
+    const plateX = MARGIN;
+    const plateY = headerCenterY - plateH / 2;
+    // Placa blanca
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(plateX, plateY, plateW, plateH, 5, 5, 'F');
+    // Logo
+    doc.addImage(metlifeLogo.dataUrl, 'PNG', plateX + 10, plateY + 7, mlW, mlH);
+    // Separador a la derecha
+    doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.6);
+    doc.line(plateX + plateW + 12, 22, plateX + plateW + 12, 78);
+    var norheinX = plateX + plateW + 24;
+  } else {
+    // Fallback: círculo + M
+    doc.setFillColor(...METBLUE); doc.circle(MARGIN + 18, headerCenterY, 14, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(255, 255, 255);
+    doc.text('M', MARGIN + 18, headerCenterY + 7, { align: 'center' });
+    doc.setFontSize(18); doc.text('MetLife', MARGIN + 36, headerCenterY + 6);
+    var norheinX = MARGIN + 140;
+  }
+
+  // --- Logo Norhein (imagen oficial, embebida) ---
+  if (norheinLogo) {
+    const logoH = 70;
+    const aspect = norheinLogo.w / norheinLogo.h;
+    const logoW = logoH * aspect;
+    doc.addImage(norheinLogo.dataUrl, 'PNG', norheinX, headerCenterY - logoH / 2, logoW, logoH);
+  } else {
+    doc.setFontSize(8); doc.setFont('helvetica', 'normal'); doc.setTextColor(255, 220, 220);
+    doc.text('PROMOTORÍA', norheinX, 44);
+    doc.setFontSize(12); doc.setFont('helvetica', 'bold'); doc.setTextColor(255, 255, 255);
+    doc.text('Seguros Norhein', norheinX, 58);
+  }
+
+  // --- Título derecha ---
+  doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(255, 255, 255);
+  doc.text('DIAGNÓSTICO DE', PW - MARGIN, 34, { align: 'right' });
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+  doc.text('Protección Financiera', PW - MARGIN, 50, { align: 'right' });
+
+  let y = 130;
+  doc.setFontSize(18); doc.setFont('helvetica', 'bold'); doc.setTextColor(...NAVY);
+  doc.text('Resumen de diagnóstico', MARGIN, y); y += 18;
+  doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.setTextColor(...SOFT);
+  doc.text(`Folio ${d.id} · ${formatearFecha(d.fecha)}`, MARGIN, y); y += 24;
+
+  function sectionTitle(text, color = NAVY) {
+    doc.setFillColor(...color); doc.rect(MARGIN, y, 4, 14, 'F');
+    doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.setTextColor(...color);
+    doc.text(text.toUpperCase(), MARGIN + 10, y + 11); y += 20;
+    doc.setDrawColor(...BORDER); doc.setLineWidth(0.5);
+    doc.line(MARGIN, y, PW - MARGIN, y); y += 10;
+  }
+  function dataRow(label, value) {
+    if (!value) value = '—';
+    doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.setTextColor(...SOFT);
+    doc.text(label.toUpperCase(), MARGIN, y);
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(...TEXT); doc.setFontSize(10.5);
+    const lines = doc.splitTextToSize(String(value), CW - 150);
+    doc.text(lines, MARGIN + 150, y);
+    y += Math.max(14, lines.length * 12) + 2;
+  }
+  function checkPage(need = 60) {
+    if (y + need > PH - 60) { addFooter(); doc.addPage(); y = 50; }
+  }
+  function addFooter() {
+    const page = doc.internal.getCurrentPageInfo().pageNumber;
+    doc.setDrawColor(...BORDER); doc.setLineWidth(0.5);
+    doc.line(MARGIN, PH - 40, PW - MARGIN, PH - 40);
+    doc.setFontSize(8); doc.setFont('helvetica', 'normal'); doc.setTextColor(...SOFT);
+    doc.text('Promotoría Seguros Norhein · Agente MetLife · Documento informativo, no vinculante.', MARGIN, PH - 25);
+    doc.text(`Pág. ${page}`, PW - MARGIN, PH - 25, { align: 'right' });
+  }
+
+  sectionTitle('Datos del prospecto');
+  dataRow('Nombre', d.nombre); dataRow('Edad', d.edad ? d.edad + ' años' : '');
+  dataRow('Teléfono', d.telefono); dataRow('Correo', d.correo);
+  dataRow('Ocupación', d.ocupacion); dataRow('Estado civil', d.estadoCivil);
+  dataRow('Dependientes', d.dependientes); y += 8;
+
+  // Caja diagnóstico
+  doc.setFillColor(...LIGHT); doc.roundedRect(MARGIN, y, CW, 70, 6, 6, 'F');
+  doc.setDrawColor(...GOLD); doc.setLineWidth(3);
+  doc.line(MARGIN, y, MARGIN, y + 70); doc.setLineWidth(0.5);
+  doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.setTextColor(...SOFT);
+  doc.text('NIVEL DE PROTECCIÓN', MARGIN + 14, y + 20);
+  doc.setFontSize(14); doc.setTextColor(...NAVY);
+  doc.text(String(d.nivel || '—'), MARGIN + 14, y + 40);
+  doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.setTextColor(...SOFT);
+  doc.text('PRIORIDAD', MARGIN + CW / 2 + 10, y + 20);
+  doc.setFontSize(14); doc.setTextColor(...NAVY);
+  doc.text(String(d.prioridad || '—'), MARGIN + CW / 2 + 10, y + 40);
+  doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(...SOFT);
+  doc.text(`Puntaje Vida: ${d.scoreVida || 0}/6  ·  Puntaje GMM: ${d.scoreGMM || 0}/6  ·  Total: ${d.scoreTotal || 0}/12`, MARGIN + 14, y + 60);
+  y += 85;
+
+  checkPage(140);
+  sectionTitle('Perfil financiero', METBLUE);
+  dataRow('Ingreso mensual', d.ingreso); dataRow('Ahorro mensual', d.ahorro);
+  dataRow('Presupuesto anual', d.presupuesto); dataRow('Urgencia', urgenciaLabel(d.urgencia));
+  y += 6;
+
+  checkPage(140);
+  sectionTitle('Seguro de vida', METBLUE);
+  dataRow('Cobertura actual', d.vidaCobertura);
+  dataRow('Plan ante incapacidad', d.incapacidad);
+  dataRow('Tipo de plan deseado', d.tipoVida); y += 6;
+
+  checkPage(120);
+  sectionTitle('Gastos médicos mayores', RED);
+  dataRow('Cómo resolvería hospital', d.gmmResuelve);
+  dataRow('Tiene GMM actual', d.tieneGMM);
+  const protegerStr = typeof d.proteger === 'string' ? d.proteger : (Array.isArray(d.proteger) ? d.proteger.join(', ') : '—');
+  dataRow('Personas a proteger', protegerStr || '—'); y += 10;
+
+  const recs = (d._raw && d._raw.diagnostico && d._raw.diagnostico.recs) ? d._raw.diagnostico.recs : [];
+  if (recs.length) {
+    checkPage(80 + recs.length * 18);
+    sectionTitle('Recomendaciones para el asesor', GOLD);
+    doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.setTextColor(...TEXT);
+    recs.forEach(rec => {
+      checkPage(30);
+      doc.setFillColor(14, 159, 110); doc.circle(MARGIN + 5, y - 3, 2.5, 'F');
+      const lines = doc.splitTextToSize(rec, CW - 20);
+      doc.text(lines, MARGIN + 14, y);
+      y += lines.length * 12 + 6;
+    }); y += 6;
+  }
+
+  checkPage(90);
+  sectionTitle('Siguientes pasos');
+  dataRow('Mejor horario', d.horario);
+  dataRow('Referido', d.referido1Nombre ? `${d.referido1Nombre} — ${d.referido1Tel || 'sin teléfono'}` : '—');
+  if (d.comentarios) dataRow('Comentarios', d.comentarios);
+  addFooter();
+
+  const safeName = String(d.nombre || 'Prospecto').replace(/[^a-zA-Z0-9 ]/g, '').replace(/\s+/g, '_');
+  doc.save(`Diagnostico_${d.id}_${safeName}.pdf`);
+}
+
+// ====== CSV ======
+function exportarCSV() {
+  if (!DATOS.length) return alert('No hay datos para exportar.');
+  const headers = ['Fecha', 'Folio', 'Nombre', 'Edad', 'Teléfono', 'Correo', 'Nivel', 'Prioridad', 'Presupuesto', 'Urgencia', 'Horario'];
+  const rows = DATOS.map(d => [
+    formatearFecha(d.fecha), d.id, d.nombre, d.edad, d.telefono, d.correo,
+    d.nivel, d.prioridad, d.presupuesto, d.urgencia, d.horario
+  ]);
+  const csv = [headers, ...rows].map(r => r.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `encuestas_norhein_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
